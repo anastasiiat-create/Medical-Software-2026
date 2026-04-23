@@ -1,0 +1,795 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>FitTransform AI</title>
+  <style>
+    :root{
+      --bg:#f4efff;
+      --bg2:#fff9fc;
+      --card:rgba(255,255,255,.92);
+      --card-strong:rgba(255,255,255,.99);
+      --text:#241735;
+      --muted:#6f6181;
+      --accent:#ff6ea3;
+      --accent2:#7c70f4;
+      --card-border:rgba(255,110,163,.48);
+      --card-border-strong:rgba(255,110,163,.92);
+      --shadow:0 18px 46px rgba(72,50,122,.14);
+      --transition:.28s ease;
+      --phone-width:520px;
+    }
+
+    *{
+      box-sizing:border-box;
+      margin:0;
+      padding:0;
+    }
+
+    html,body{
+      width:100%;
+      min-height:100%;
+    }
+
+    body{
+      font-family:Arial, Helvetica, sans-serif;
+      color:var(--text);
+      background:
+        radial-gradient(circle at 15% 10%, rgba(255,110,163,.22), transparent 26%),
+        radial-gradient(circle at 85% 10%, rgba(124,112,244,.20), transparent 28%),
+        linear-gradient(180deg, var(--bg2), var(--bg));
+      display:flex;
+      justify-content:center;
+      align-items:center;
+      min-height:100vh;
+    }
+
+    .phone{
+      width:100%;
+      max-width:var(--phone-width);
+      height:100dvh;
+      max-height:940px;
+      background:linear-gradient(180deg, #fffafc 0%, #efe9ff 100%);
+      overflow:hidden;
+      position:relative;
+      box-shadow:0 0 60px rgba(53,36,92,.16);
+    }
+
+    .screen{
+      position:absolute;
+      inset:0;
+      padding:20px 14px 24px;
+      overflow-y:auto;
+      display:flex;
+      flex-direction:column;
+      opacity:0;
+      transform:translateY(18px);
+      pointer-events:none;
+      transition:opacity var(--transition), transform var(--transition);
+      scrollbar-width:none;
+    }
+
+    .screen::-webkit-scrollbar{
+      display:none;
+    }
+
+    .screen.active{
+      opacity:1;
+      transform:translateY(0);
+      pointer-events:auto;
+    }
+
+    .top-pill{
+      align-self:center;
+      display:inline-flex;
+      gap:8px;
+      align-items:center;
+      justify-content:center;
+      border-radius:999px;
+      padding:9px 14px;
+      font-size:11px;
+      font-weight:1000;
+      text-transform:uppercase;
+      letter-spacing:.1em;
+      color:#5f5370;
+      background:rgba(255,255,255,.92);
+      border:2px solid rgba(255,110,163,.34);
+      box-shadow:0 10px 26px rgba(124,112,244,.08);
+      margin-bottom:12px;
+    }
+
+    .page-title{
+      text-align:center;
+      text-transform:uppercase;
+      font-size:clamp(30px, 7vw, 36px);
+      font-weight:1000;
+      line-height:1.02;
+      letter-spacing:-.04em;
+      background:linear-gradient(135deg, #241235, #6d61ef, #ff5c99);
+      -webkit-background-clip:text;
+      -webkit-text-fill-color:transparent;
+      margin-bottom:16px;
+      text-shadow:0 2px 14px rgba(124,112,244,.08);
+    }
+
+    .option-row{
+      width:100%;
+      display:grid;
+      grid-template-columns:repeat(3, 1fr);
+      gap:8px;
+    }
+
+    .option-card{
+      min-width:0;
+      border:2px solid var(--card-border);
+      border-radius:22px;
+      background:var(--card);
+      box-shadow:0 12px 28px rgba(72,50,122,.10);
+      padding:8px 8px 12px;
+      text-align:center;
+      cursor:pointer;
+      transition:transform var(--transition), box-shadow var(--transition), border-color var(--transition), background var(--transition);
+    }
+
+    .option-card:hover,
+    .option-card:focus-visible{
+      transform:translateY(-4px);
+      outline:none;
+      background:var(--card-strong);
+      border-color:rgba(255,110,163,.75);
+      box-shadow:var(--shadow);
+    }
+
+    .option-card.selected{
+      border-color:var(--card-border-strong);
+      box-shadow:0 16px 34px rgba(255,110,163,.22);
+    }
+
+    .option-image-wrap{
+      width:100%;
+      aspect-ratio:3 / 5.2;
+      border-radius:18px;
+      overflow:hidden;
+      background:#f3eee7;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      margin-bottom:10px;
+      border:2px solid rgba(255,110,163,.22);
+    }
+
+    .option-image-wrap img{
+      width:100%;
+      height:100%;
+      object-fit:cover;
+      display:block;
+    }
+
+    .option-label{
+      font-size:13px;
+      font-weight:1000;
+      color:var(--text);
+      line-height:1.25;
+      letter-spacing:.01em;
+    }
+
+    .form-grid{
+      display:grid;
+      grid-template-columns:40% 1fr;
+      gap:10px;
+      width:100%;
+    }
+
+    .preview-card,
+    .data-card,
+    .plan-card{
+      border-radius:28px;
+      background:rgba(255,255,255,.88);
+      border:2px solid var(--card-border);
+      box-shadow:var(--shadow);
+    }
+
+    .preview-card{
+      min-height:430px;
+      overflow:hidden;
+      background:#f3eee7;
+    }
+
+    .preview-card img{
+      width:100%;
+      height:100%;
+      object-fit:cover;
+      display:block;
+    }
+
+    .data-card{
+      padding:14px;
+    }
+
+    .data-title{
+      font-size:16px;
+      font-weight:1000;
+      text-transform:uppercase;
+      margin-bottom:14px;
+      letter-spacing:.02em;
+    }
+
+    .form-group{
+      margin-bottom:10px;
+    }
+
+    .form-label{
+      display:block;
+      margin-bottom:6px;
+      color:#5d4f70;
+      text-transform:uppercase;
+      letter-spacing:.08em;
+      font-size:11px;
+      font-weight:1000;
+    }
+
+    .form-input{
+      width:100%;
+      border:2px solid rgba(255,110,163,.30);
+      border-radius:14px;
+      background:rgba(255,255,255,.96);
+      color:var(--text);
+      font-size:15px;
+      font-weight:1000;
+      padding:12px 11px;
+      outline:none;
+    }
+
+    .form-input::placeholder{
+      color:transparent;
+    }
+
+    .form-input:focus{
+      border-color:rgba(255,110,163,.85);
+      box-shadow:0 0 0 4px rgba(255,110,163,.14);
+    }
+
+    .dropdown{
+      appearance:none;
+      cursor:pointer;
+      background-image:
+        linear-gradient(45deg, transparent 50%, #7c70f4 50%),
+        linear-gradient(135deg, #7c70f4 50%, transparent 50%);
+      background-position:
+        calc(100% - 18px) 50%,
+        calc(100% - 12px) 50%;
+      background-size:6px 6px, 6px 6px;
+      background-repeat:no-repeat;
+    }
+
+    .action-button,
+    .ghost-button{
+      width:100%;
+      border:none;
+      cursor:pointer;
+      transition:transform var(--transition), opacity var(--transition), box-shadow var(--transition);
+      font-weight:1000;
+    }
+
+    .action-button{
+      min-height:54px;
+      border-radius:18px;
+      padding:15px;
+      background:linear-gradient(135deg, var(--accent), var(--accent2));
+      color:white;
+      font-size:15px;
+      text-transform:uppercase;
+      letter-spacing:.05em;
+      box-shadow:0 18px 30px rgba(124,112,244,.24);
+    }
+
+    .action-button:hover{
+      transform:translateY(-2px);
+    }
+
+    .ghost-button{
+      width:auto;
+      align-self:center;
+      margin-top:12px;
+      padding:10px 14px;
+      border-radius:999px;
+      background:rgba(255,255,255,.92);
+      color:var(--muted);
+      font-size:12px;
+      border:2px solid rgba(255,110,163,.34);
+    }
+
+    .error-message{
+      display:none;
+      margin-top:10px;
+      background:rgba(255,110,163,.12);
+      border:2px solid rgba(255,110,163,.26);
+      color:#8a3552;
+      border-radius:14px;
+      padding:10px 12px;
+      font-size:12px;
+      line-height:1.4;
+      font-weight:1000;
+    }
+
+    .error-message.show{
+      display:block;
+    }
+
+    .loading-wrap{
+      min-height:66vh;
+      display:flex;
+      flex-direction:column;
+      justify-content:center;
+      align-items:center;
+    }
+
+    .loader{
+      width:130px;
+      height:130px;
+      position:relative;
+      border-radius:50%;
+      background:conic-gradient(from 0deg, var(--accent), var(--accent2), #c7bfff, var(--accent));
+      animation:spin 1.5s linear infinite;
+      box-shadow:0 20px 40px rgba(124,112,244,.24);
+      margin-bottom:24px;
+    }
+
+    .loader::after{
+      content:"";
+      position:absolute;
+      inset:12px;
+      background:linear-gradient(180deg, #fffafc 0%, #efe9ff 100%);
+      border-radius:50%;
+    }
+
+    .loader-icon{
+      position:absolute;
+      inset:0;
+      z-index:1;
+      display:grid;
+      place-items:center;
+      font-size:44px;
+    }
+
+    @keyframes spin{
+      to{ transform:rotate(360deg); }
+    }
+
+    .plan-layout{
+      display:grid;
+      gap:14px;
+      width:100%;
+      padding-bottom:28px;
+    }
+
+    .result-grid{
+      display:grid;
+      grid-template-columns:1fr 1fr;
+      gap:10px;
+      width:100%;
+    }
+
+    .plan-card{
+      padding:14px;
+    }
+
+    .transform-stage{
+      width:100%;
+      height:430px;
+      border-radius:22px;
+      overflow:hidden;
+      position:relative;
+      background:#f3eee7;
+      border:2px solid var(--card-border);
+      box-shadow:
+        inset 0 0 0 1px rgba(255,255,255,.35),
+        0 14px 30px rgba(109,86,184,.12);
+    }
+
+    .transform-stage img{
+      position:absolute;
+      inset:0;
+      width:100%;
+      height:100%;
+      object-fit:cover;
+    }
+
+    .before-img{
+      z-index:1;
+      opacity:1;
+    }
+
+    .after-mask{
+      position:absolute;
+      left:0;
+      top:0;
+      width:100%;
+      height:0%;
+      overflow:hidden;
+      z-index:2;
+      filter:saturate(1.02);
+    }
+
+    .after-mask img{
+      transform:scale(1.015);
+    }
+
+    .reveal-line{
+      position:absolute;
+      left:8%;
+      right:8%;
+      top:0%;
+      height:4px;
+      border-radius:999px;
+      background:linear-gradient(90deg, transparent, rgba(255,255,255,.95), var(--accent), rgba(255,255,255,.95), transparent);
+      box-shadow:
+        0 0 10px rgba(255,110,163,.35),
+        0 0 24px rgba(124,112,244,.22);
+      z-index:3;
+      opacity:.95;
+    }
+
+    .transform-glow{
+      position:absolute;
+      inset:0;
+      z-index:2;
+      pointer-events:none;
+      background:linear-gradient(
+        to bottom,
+        rgba(255,255,255,0) 0%,
+        rgba(255,255,255,.18) 45%,
+        rgba(255,255,255,0) 100%
+      );
+      opacity:0;
+    }
+
+    .transform-stage.animate .after-mask{
+      animation:revealDownSmooth 3.15s cubic-bezier(.22,.61,.36,1) forwards;
+    }
+
+    .transform-stage.animate .reveal-line{
+      animation:revealLineSmooth 3.15s cubic-bezier(.22,.61,.36,1) forwards;
+    }
+
+    .transform-stage.animate .transform-glow{
+      animation:glowSweep 3.15s cubic-bezier(.22,.61,.36,1) forwards;
+    }
+
+    @keyframes revealDownSmooth{
+      0%{ height:0%; }
+      100%{ height:100%; }
+    }
+
+    @keyframes revealLineSmooth{
+      0%{ top:0%; }
+      100%{ top:100%; }
+    }
+
+    @keyframes glowSweep{
+      0%{
+        opacity:0;
+        transform:translateY(-18%);
+      }
+      12%{
+        opacity:.9;
+      }
+      88%{
+        opacity:.9;
+      }
+      100%{
+        opacity:0;
+        transform:translateY(18%);
+      }
+    }
+
+    .exercise-image{
+      width:100%;
+      height:430px;
+      display:block;
+      border-radius:22px;
+      border:2px solid var(--card-border);
+      background:white;
+      object-fit:cover;
+    }
+
+    @media (max-width:390px){
+      .screen{ padding:18px 10px 22px; }
+      .option-row{ gap:6px; }
+      .option-card{ padding:7px 6px 10px; border-radius:18px; }
+      .option-image-wrap{ border-radius:14px; }
+      .option-label{ font-size:11px; }
+      .form-grid{ gap:8px; }
+      .data-card{ padding:12px; }
+      .preview-card{ min-height:380px; }
+      .transform-stage,
+      .exercise-image{ height:360px; }
+    }
+
+    @media (max-height:700px){
+      .preview-card{ min-height:360px; }
+      .transform-stage,
+      .exercise-image{ height:340px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="phone">
+    <section class="screen active" id="screen1">
+      <div class="top-pill">Step 1</div>
+      <h1 class="page-title">I Want To Be</h1>
+      <div class="option-row" id="goalOptions"></div>
+    </section>
+
+    <section class="screen" id="screen2">
+      <div class="top-pill">Step 2</div>
+      <h1 class="page-title">I Am Now</h1>
+      <div class="option-row" id="currentOptions"></div>
+      <button class="ghost-button" type="button" onclick="goToScreen(1)">Back</button>
+    </section>
+
+    <section class="screen" id="screen3">
+      <div class="top-pill">Step 3</div>
+      <h1 class="page-title">About You</h1>
+
+      <div class="form-grid">
+        <div class="preview-card">
+          <img id="selectedCurrentImage" alt="Selected body" />
+        </div>
+
+        <form class="data-card" id="userForm">
+          <div class="data-title">More Info</div>
+
+          <div class="form-group">
+            <label class="form-label" for="age">Age</label>
+            <input id="age" class="form-input" type="number" min="12" max="99" placeholder="" />
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="height">Height</label>
+            <input id="height" class="form-input" type="text" placeholder="" />
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="gender">Gender</label>
+            <select id="gender" class="form-input dropdown">
+              <option value="" selected disabled hidden></option>
+              <option value="female">Female</option>
+              <option value="male">Male</option>
+              <option value="other">Other</option>
+            </select>
+          </div>
+
+          <button class="action-button" type="submit">Continue</button>
+
+          <div class="error-message" id="formError">
+            Please fill in age, height, and gender.
+          </div>
+        </form>
+      </div>
+
+      <button class="ghost-button" type="button" onclick="goToScreen(2)">Back</button>
+    </section>
+
+    <section class="screen" id="screenLoading">
+      <div class="loading-wrap">
+        <div class="loader">
+          <div class="loader-icon">✨</div>
+        </div>
+        <h1 class="page-title">Analyzing</h1>
+      </div>
+    </section>
+
+    <section class="screen" id="screenPlan">
+      <div class="top-pill">Your Plan</div>
+      <h1 class="page-title">Your Result</h1>
+
+      <div class="plan-layout">
+        <div class="result-grid">
+          <div class="plan-card">
+            <div class="transform-stage" id="transformStage">
+              <img class="before-img" id="beforeTransformImage" alt="Before body" />
+              <div class="after-mask" id="afterMask">
+                <img id="afterTransformImage" alt="After body" />
+              </div>
+              <div class="transform-glow"></div>
+              <div class="reveal-line" id="revealLine"></div>
+            </div>
+          </div>
+
+          <div class="plan-card">
+            <img
+              class="exercise-image"
+              id="exerciseImage"
+              alt="Workout exercises"
+              src="https://i.postimg.cc/J0jzNQff/Chat-GPT-Image-Apr-22-2026-09-53-52-PM.png"
+            />
+          </div>
+        </div>
+
+        <button class="action-button" type="button" onclick="restartApp()">Start Again</button>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const IMAGES = {
+      goal: [
+        {
+          src: "https://i.postimg.cc/Y9yVCKjW/Chat-GPT-Image-Apr-22-2026-09-50-51-PM.png",
+          label: "Slim & Toned"
+        },
+        {
+          src: "https://i.postimg.cc/4yVrL2NL/Chat-GPT-Image-Apr-22-2026-09-51-06-PM.png",
+          label: "Athletic"
+        },
+        {
+          src: "https://i.postimg.cc/3RD6NfG6/Chat-GPT-Image-Apr-22-2026-09-51-14-PM.png",
+          label: "Fit & Strong"
+        }
+      ],
+      current: [
+        {
+          src: "https://i.postimg.cc/RFFSYBjJ/Chat-GPT-Image-Apr-22-2026-09-52-20-PM.png",
+          label: "Shape 1"
+        },
+        {
+          src: "https://i.postimg.cc/Ls4gmGcz/Chat-GPT-Image-Apr-22-2026-09-52-26-PM.png",
+          label: "Shape 2"
+        },
+        {
+          src: "https://i.postimg.cc/sxWvnzhw/Chat-GPT-Image-Apr-22-2026-09-52-31-PM.png",
+          label: "Shape 3"
+        }
+      ],
+      finalResultImage: "https://i.postimg.cc/RFFSYBjJ/Chat-GPT-Image-Apr-22-2026-09-52-20-PM.png"
+    };
+
+    const state = {
+      selectedGoalIndex: 0,
+      selectedCurrentIndex: 0
+    };
+
+    const screens = [...document.querySelectorAll(".screen")];
+
+    function goToScreen(screenRef) {
+      const targetId =
+        screenRef === "loading" ? "screenLoading" :
+        screenRef === "plan" ? "screenPlan" :
+        "screen" + screenRef;
+
+      screens.forEach(screen => screen.classList.remove("active"));
+      document.getElementById(targetId).classList.add("active");
+    }
+
+    function makeCard(item, type, index) {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "option-card";
+      button.setAttribute("aria-label", item.label);
+
+      button.innerHTML = `
+        <div class="option-image-wrap">
+          <img src="${item.src}" alt="${item.label}">
+        </div>
+        <div class="option-label">${item.label}</div>
+      `;
+
+      button.addEventListener("click", () => {
+        if (type === "goal") {
+          state.selectedGoalIndex = index;
+          markSelected("goalOptions", index);
+          goToScreen(2);
+        } else {
+          state.selectedCurrentIndex = index;
+          markSelected("currentOptions", index);
+          updateSelectedImage();
+          goToScreen(3);
+        }
+      });
+
+      return button;
+    }
+
+    function renderOptions() {
+      const goalWrap = document.getElementById("goalOptions");
+      const currentWrap = document.getElementById("currentOptions");
+
+      goalWrap.innerHTML = "";
+      currentWrap.innerHTML = "";
+
+      IMAGES.goal.forEach((item, index) => {
+        goalWrap.appendChild(makeCard(item, "goal", index));
+      });
+
+      IMAGES.current.forEach((item, index) => {
+        currentWrap.appendChild(makeCard(item, "current", index));
+      });
+
+      markSelected("goalOptions", state.selectedGoalIndex);
+      markSelected("currentOptions", state.selectedCurrentIndex);
+    }
+
+    function markSelected(containerId, selectedIndex) {
+      const cards = document.getElementById(containerId).querySelectorAll(".option-card");
+      cards.forEach((card, index) => {
+        card.classList.toggle("selected", index === selectedIndex);
+      });
+    }
+
+    function updateSelectedImage() {
+      document.getElementById("selectedCurrentImage").src =
+        IMAGES.current[state.selectedCurrentIndex].src;
+    }
+
+    function setPlanImages() {
+      document.getElementById("beforeTransformImage").src =
+        IMAGES.current[state.selectedCurrentIndex].src;
+
+      document.getElementById("afterTransformImage").src =
+        IMAGES.finalResultImage;
+    }
+
+    function startLoading() {
+      goToScreen("loading");
+
+      setTimeout(() => {
+        setPlanImages();
+        goToScreen("plan");
+        setTimeout(runTransformAnimation, 220);
+      }, 1800);
+    }
+
+    function runTransformAnimation() {
+      const stage = document.getElementById("transformStage");
+      const afterMask = document.getElementById("afterMask");
+      const revealLine = document.getElementById("revealLine");
+
+      stage.classList.remove("animate");
+      afterMask.style.height = "0%";
+      revealLine.style.top = "0%";
+
+      setTimeout(() => {
+        void stage.offsetWidth;
+        stage.classList.add("animate");
+      }, 220);
+
+      setTimeout(() => {
+        stage.classList.remove("animate");
+        afterMask.style.height = "100%";
+        revealLine.style.top = "100%";
+      }, 3570);
+    }
+
+    function restartApp() {
+      document.getElementById("userForm").reset();
+      state.selectedGoalIndex = 0;
+      state.selectedCurrentIndex = 0;
+      renderOptions();
+      updateSelectedImage();
+      goToScreen(1);
+    }
+
+    document.getElementById("userForm").addEventListener("submit", (event) => {
+      event.preventDefault();
+
+      const age = document.getElementById("age").value.trim();
+      const height = document.getElementById("height").value.trim();
+      const gender = document.getElementById("gender").value.trim();
+      const formError = document.getElementById("formError");
+
+      if (!age || !height || !gender) {
+        formError.classList.add("show");
+        return;
+      }
+
+      formError.classList.remove("show");
+      startLoading();
+    });
+
+    renderOptions();
+    updateSelectedImage();
+  </script>
+</body>
+</html>
