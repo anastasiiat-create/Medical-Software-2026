@@ -8,14 +8,14 @@
     :root{
       --bg:#f4efff;
       --bg2:#fff9fc;
-      --card:rgba(255,255,255,.92);
+      --card:rgba(255,255,255,.94);
       --card-strong:rgba(255,255,255,.99);
       --text:#241735;
       --muted:#6f6181;
       --accent:#ff6ea3;
       --accent2:#7c70f4;
-      --card-border:rgba(255,110,163,.48);
-      --card-border-strong:rgba(255,110,163,.92);
+      --card-border:rgba(255,110,163,.50);
+      --card-border-strong:rgba(255,110,163,.95);
       --shadow:0 18px 46px rgba(72,50,122,.14);
       --transition:.28s ease;
       --phone-width:520px;
@@ -78,6 +78,13 @@
       opacity:1;
       transform:translateY(0);
       pointer-events:auto;
+    }
+
+    .center-wrap{
+      flex:1;
+      display:flex;
+      flex-direction:column;
+      justify-content:center;
     }
 
     .top-pill{
@@ -183,7 +190,8 @@
 
     .preview-card,
     .data-card,
-    .plan-card{
+    .plan-card,
+    .exercise-card{
       border-radius:28px;
       background:rgba(255,255,255,.88);
       border:2px solid var(--card-border);
@@ -357,18 +365,34 @@
       to{ transform:rotate(360deg); }
     }
 
-    .plan-layout{
-      display:grid;
+    .exercise-layout{
+      flex:1;
+      display:flex;
+      flex-direction:column;
+      justify-content:center;
       gap:14px;
-      width:100%;
-      padding-bottom:28px;
     }
 
-    .result-grid{
-      display:grid;
-      grid-template-columns:1fr 1fr;
-      gap:10px;
+    .exercise-card{
+      padding:14px;
+    }
+
+    .exercise-image{
       width:100%;
+      height:470px;
+      display:block;
+      border-radius:22px;
+      border:2px solid var(--card-border);
+      background:white;
+      object-fit:cover;
+    }
+
+    .transform-layout{
+      flex:1;
+      display:flex;
+      flex-direction:column;
+      justify-content:center;
+      gap:14px;
     }
 
     .plan-card{
@@ -377,11 +401,13 @@
 
     .transform-stage{
       width:100%;
-      height:430px;
+      height:560px;
       border-radius:22px;
       overflow:hidden;
       position:relative;
-      background:#f3eee7;
+      background:
+        radial-gradient(circle at 50% 12%, rgba(255,255,255,.72), transparent 30%),
+        linear-gradient(180deg, #f9f4ff 0%, #f1e8ff 100%);
       border:2px solid var(--card-border);
       box-shadow:
         inset 0 0 0 1px rgba(255,255,255,.35),
@@ -393,12 +419,14 @@
       inset:0;
       width:100%;
       height:100%;
-      object-fit:cover;
+      object-fit:contain;
+      padding:14px;
     }
 
     .before-img{
       z-index:1;
       opacity:1;
+      filter:drop-shadow(0 10px 18px rgba(60,38,102,.10));
     }
 
     .after-mask{
@@ -409,11 +437,10 @@
       height:0%;
       overflow:hidden;
       z-index:2;
-      filter:saturate(1.02);
     }
 
     .after-mask img{
-      transform:scale(1.015);
+      filter:drop-shadow(0 10px 18px rgba(60,38,102,.10));
     }
 
     .reveal-line{
@@ -484,16 +511,6 @@
       }
     }
 
-    .exercise-image{
-      width:100%;
-      height:430px;
-      display:block;
-      border-radius:22px;
-      border:2px solid var(--card-border);
-      background:white;
-      object-fit:cover;
-    }
-
     @media (max-width:390px){
       .screen{ padding:18px 10px 22px; }
       .option-row{ gap:6px; }
@@ -503,30 +520,34 @@
       .form-grid{ gap:8px; }
       .data-card{ padding:12px; }
       .preview-card{ min-height:380px; }
-      .transform-stage,
-      .exercise-image{ height:360px; }
+      .exercise-image{ height:400px; }
+      .transform-stage{ height:470px; }
     }
 
     @media (max-height:700px){
       .preview-card{ min-height:360px; }
-      .transform-stage,
-      .exercise-image{ height:340px; }
+      .exercise-image{ height:390px; }
+      .transform-stage{ height:430px; }
     }
   </style>
 </head>
 <body>
   <div class="phone">
     <section class="screen active" id="screen1">
-      <div class="top-pill">Step 1</div>
-      <h1 class="page-title">I Want To Be</h1>
-      <div class="option-row" id="goalOptions"></div>
+      <div class="center-wrap">
+        <div class="top-pill">Step 1</div>
+        <h1 class="page-title">I Want To Be</h1>
+        <div class="option-row" id="goalOptions"></div>
+      </div>
     </section>
 
     <section class="screen" id="screen2">
-      <div class="top-pill">Step 2</div>
-      <h1 class="page-title">I Am Now</h1>
-      <div class="option-row" id="currentOptions"></div>
-      <button class="ghost-button" type="button" onclick="goToScreen(1)">Back</button>
+      <div class="center-wrap">
+        <div class="top-pill">Step 2</div>
+        <h1 class="page-title">I Am Now</h1>
+        <div class="option-row" id="currentOptions"></div>
+        <button class="ghost-button" type="button" onclick="goToScreen(1)">Back</button>
+      </div>
     </section>
 
     <section class="screen" id="screen3">
@@ -581,30 +602,37 @@
       </div>
     </section>
 
-    <section class="screen" id="screenPlan">
-      <div class="top-pill">Your Plan</div>
-      <h1 class="page-title">Your Result</h1>
+    <section class="screen" id="screenExercises">
+      <div class="exercise-layout">
+        <div class="top-pill">Your Plan</div>
+        <h1 class="page-title">Your Exercises</h1>
 
-      <div class="plan-layout">
-        <div class="result-grid">
-          <div class="plan-card">
-            <div class="transform-stage" id="transformStage">
-              <img class="before-img" id="beforeTransformImage" alt="Before body" />
-              <div class="after-mask" id="afterMask">
-                <img id="afterTransformImage" alt="After body" />
-              </div>
-              <div class="transform-glow"></div>
-              <div class="reveal-line" id="revealLine"></div>
+        <div class="exercise-card">
+          <img
+            class="exercise-image"
+            id="exerciseImage"
+            alt="Workout exercises"
+            src="https://i.postimg.cc/J0jzNQff/Chat-GPT-Image-Apr-22-2026-09-53-52-PM.png"
+          />
+        </div>
+
+        <button class="action-button" type="button" id="startWorkoutButton">Start</button>
+      </div>
+    </section>
+
+    <section class="screen" id="screenTransform">
+      <div class="transform-layout">
+        <div class="top-pill">Transformation</div>
+        <h1 class="page-title">Your Result</h1>
+
+        <div class="plan-card">
+          <div class="transform-stage" id="transformStage">
+            <img class="before-img" id="beforeTransformImage" alt="Before body" />
+            <div class="after-mask" id="afterMask">
+              <img id="afterTransformImage" alt="After body" />
             </div>
-          </div>
-
-          <div class="plan-card">
-            <img
-              class="exercise-image"
-              id="exerciseImage"
-              alt="Workout exercises"
-              src="https://i.postimg.cc/J0jzNQff/Chat-GPT-Image-Apr-22-2026-09-53-52-PM.png"
-            />
+            <div class="transform-glow"></div>
+            <div class="reveal-line" id="revealLine"></div>
           </div>
         </div>
 
@@ -643,6 +671,7 @@
           label: "Shape 3"
         }
       ],
+      finalStartImage: "https://i.postimg.cc/sxWvnzhw/Chat-GPT-Image-Apr-22-2026-09-52-31-PM.png",
       finalResultImage: "https://i.postimg.cc/RFFSYBjJ/Chat-GPT-Image-Apr-22-2026-09-52-20-PM.png"
     };
 
@@ -656,7 +685,8 @@
     function goToScreen(screenRef) {
       const targetId =
         screenRef === "loading" ? "screenLoading" :
-        screenRef === "plan" ? "screenPlan" :
+        screenRef === "exercises" ? "screenExercises" :
+        screenRef === "transform" ? "screenTransform" :
         "screen" + screenRef;
 
       screens.forEach(screen => screen.classList.remove("active"));
@@ -724,21 +754,22 @@
     }
 
     function setPlanImages() {
-      document.getElementById("beforeTransformImage").src =
-        IMAGES.current[state.selectedCurrentIndex].src;
-
-      document.getElementById("afterTransformImage").src =
-        IMAGES.finalResultImage;
+      document.getElementById("beforeTransformImage").src = IMAGES.finalStartImage;
+      document.getElementById("afterTransformImage").src = IMAGES.finalResultImage;
     }
 
     function startLoading() {
       goToScreen("loading");
 
       setTimeout(() => {
-        setPlanImages();
-        goToScreen("plan");
-        setTimeout(runTransformAnimation, 220);
-      }, 1800);
+        goToScreen("exercises");
+      }, 1600);
+    }
+
+    function openTransformation() {
+      setPlanImages();
+      goToScreen("transform");
+      setTimeout(runTransformAnimation, 200);
     }
 
     function runTransformAnimation() {
@@ -787,6 +818,8 @@
       formError.classList.remove("show");
       startLoading();
     });
+
+    document.getElementById("startWorkoutButton").addEventListener("click", openTransformation);
 
     renderOptions();
     updateSelectedImage();
